@@ -31,8 +31,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
       - name: 의존성 설치
         run: npm install
 
