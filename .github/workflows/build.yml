@@ -40,6 +40,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: 광어 아이콘 넣기
+        run: |
+          RES=android/app/src/main/res
+          [ -d resources/android ] && cp -r resources/android/* "$RES"/
+          f="$RES/values/ic_launcher_background.xml"
+          if [ -f "$f" ]; then sed -i 's/#[0-9A-Fa-f]\{6\}/#082F49/' "$f"; fi
+
       - name: APK 빌드
         working-directory: android
         run: |
