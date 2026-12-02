@@ -31,6 +31,8 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - uses: android-actions/setup-android@v3
+
       - name: 의존성 설치
         run: npm install
 
@@ -44,7 +46,17 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../gradle.log
+
+      - name: 빌드 오류 요약 (실패했을 때만)
+        if: failure()
+        run: |
+          [ -f gradle.log ] || exit 0
+          awk '/What went wrong/{f=1} f{print} /^\* Try:/{if(f) exit}' gradle.log | head -40 > err.txt
+          [ -s err.txt ] || grep -iE "error|exception" gradle.log | head -20 > err.txt
+          { echo "## 빌드 오류"; echo '```'; cat err.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          head -12 err.txt | while IFS= read -r l; do [ -n "$l" ] && echo "::error::$l"; done
 
       - uses: actions/upload-artifact@v4
         with:
